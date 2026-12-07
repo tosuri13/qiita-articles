@@ -1,0 +1,15 @@
+# Dependency directories
+node_modules/
+
+# Article assets
+*.mov
+*.mp4
+
+# Artifacts
+dist/
+
+# Secrets
+.env
+
+# misc
+.DS_Store
