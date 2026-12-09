@@ -11,3 +11,15 @@ QiitaApi.prototype.preview = async function (...args) {
     return original.startsWith(IMAGE_SERVER) ? original : url;
   });
 };
+
+// pnpm では qiita-cli が node_modules/.pnpm/ 配下に置かれるため、Express 5 の
+// res.sendFile() がパス中の ".pnpm" を隠しファイルとみなして 404 を返してしまう。
+// そのため記事ページを直接開く・リロードすると index.html が返らないので、dotfiles を許可する。
+const qiitaCliDir = require("node:path").dirname(require.resolve("@qiita/qiita-cli/package.json"));
+const express = require(require.resolve("express", { paths: [qiitaCliDir] }));
+const sendFile = express.response.sendFile;
+
+express.response.sendFile = function (path, options, callback) {
+  if (typeof options === "function") [options, callback] = [{}, options];
+  return sendFile.call(this, path, { dotfiles: "allow", ...options }, callback);
+};
