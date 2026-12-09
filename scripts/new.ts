@@ -4,6 +4,7 @@ import { join } from "node:path";
 const ARTICLES_DIR = join("articles", process.argv[2]);
 
 mkdirSync(join(ARTICLES_DIR, "images"), { recursive: true });
+mkdirSync(join(ARTICLES_DIR, "drafts"), { recursive: true });
 
 const template = `---
 title: ""

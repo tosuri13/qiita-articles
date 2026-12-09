@@ -5,6 +5,9 @@ node_modules/
 *.mov
 *.mp4
 
+# Article drafts
+articles/*/drafts/
+
 # Artifacts
 dist/
 

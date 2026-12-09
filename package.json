@@ -6,7 +6,7 @@
     "new": "node scripts/new.ts",
     "build": "node scripts/build.ts",
     "watch": "node scripts/build.ts --watch",
-    "serve": "cd dist && qiita preview",
+    "serve": "cd dist && NODE_OPTIONS=--require=../scripts/preview-hook.cjs qiita preview",
     "preview": "pnpm build && run-p watch serve",
     "sync": "node scripts/sync.ts",
     "qiita": "cd dist && qiita",

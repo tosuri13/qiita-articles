@@ -1,5 +1,16 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import {
+  createReadStream,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
+import { createServer } from "node:http";
 import { basename, join } from "node:path";
 import { watch } from "chokidar";
 import { fromMarkdown } from "mdast-util-from-markdown";
@@ -11,29 +22,31 @@ const SRC = "articles";
 const DIST = "dist";
 const PUBLIC = join(DIST, "public");
 const BRANCH = "main";
+const WATCH = process.argv.includes("--watch");
+const IMAGE_SERVER = "http://127.0.0.1:8889";
 
-// Qiitaはローカル画像を扱えないため、画像はGitHubのraw URLで参照させる
 function getRepository() {
   if (process.env.GITHUB_REPOSITORY) return process.env.GITHUB_REPOSITORY;
-  try {
-    const url = execFileSync("git", ["remote", "get-url", "origin"], {
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "ignore"],
-    });
-    return url.trim().match(/github\.com[:/](.+?)(?:\.git)?$/)?.[1];
-  } catch {
-    return undefined;
-  }
+  const url = execFileSync("git", ["remote", "get-url", "origin"], { encoding: "utf8" });
+  return url.trim().match(/github\.com[:/](.+?)(?:\.git)?$/)![1];
 }
 
-const repository = getRepository();
-if (!repository) {
-  console.warn("GitHubリポジトリを特定できないため、画像パスは書き換えません");
+function imageBaseUrl(name: string) {
+  const origin = WATCH
+    ? IMAGE_SERVER
+    : `https://raw.githubusercontent.com/${getRepository()}/${BRANCH}/${SRC}`;
+  return `${origin}/${encodeURIComponent(name)}/images/`;
+}
+
+const isFile = (path: string) => statSync(path, { throwIfNoEntry: false })?.isFile();
+
+function imageVersion(path: string) {
+  if (!isFile(path)) return "";
+  return `?v=${createHash("sha256").update(readFileSync(path)).digest("hex").slice(0, 8)}`;
 }
 
 function rewriteImagePaths(md: string, name: string) {
-  if (!repository) return md;
-
+  const base = imageBaseUrl(name);
   const tree = fromMarkdown(md, {
     extensions: [frontmatter()],
     mdastExtensions: [frontmatterFromMarkdown()],
@@ -43,13 +56,11 @@ function rewriteImagePaths(md: string, name: string) {
     codes.push([node.position!.start.offset!, node.position!.end.offset!]);
   });
   const inCode = (i: number) => codes.some(([start, end]) => start <= i && i < end);
-  const base = `https://raw.githubusercontent.com/${repository}/${BRANCH}/${SRC}/${encodeURIComponent(name)}/images/`;
-  return md.replace(/(\]\(|src=["'])\.\/images\//g, (match, prefix, i) =>
-    inCode(i) ? match : `${prefix}${base}`,
+  return md.replace(/(\]\(|src=["'])\.\/images\/([^)"'\s]+)/g, (match, prefix, file, i) =>
+    inCode(i) ? match : `${prefix}${base}${file}${imageVersion(join(SRC, name, "images", file))}`,
   );
 }
 
-// qiita-cliが管理するidとupdated_atは、qiita.metadata.jsonからfrontmatterに注入する
 function injectMetadata(md: string, metadata: { id: string | null; updated_at: string }) {
   const lines = [
     `id: ${JSON.stringify(metadata.id)}`,
@@ -88,8 +99,19 @@ function buildAll() {
   }
 }
 
+function serveImages() {
+  const { hostname, port } = new URL(IMAGE_SERVER);
+  createServer((req, res) => {
+    const path = join(SRC, decodeURIComponent(new URL(req.url!, IMAGE_SERVER).pathname));
+    if (!isFile(path)) return void res.writeHead(404).end();
+    createReadStream(path).pipe(res);
+  }).listen(Number(port), hostname);
+}
+
 function main() {
-  if (process.argv.includes("--watch")) {
+  if (WATCH) {
+    buildAll();
+    serveImages();
     watch(SRC, { ignoreInitial: true }).on("all", buildAll);
     return;
   }
