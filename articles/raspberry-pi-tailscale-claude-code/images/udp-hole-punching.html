@@ -1,0 +1,29 @@
+<!doctype html>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="../../../.claude/skills/html-diagram/diagram.css" />
+<script src="../../../.claude/skills/html-diagram/diagram.js"></script>
+
+<div class="diagram row" style="--gap: 72px">
+  <div class="box" id="home" data-title="自宅" style="--gap: 80px">
+    <div class="node" id="raspi"><img src="https://raw.githubusercontent.com/iiiypuk/rpi-icon/master/raspberry-pi-logo_resized_256.png" />Raspberry Pi</div>
+    <div class="node" id="r1" style="padding-bottom: 8px"><img src="https://cdn.jsdelivr.net/gh/toss/tossface@v1.6.1/dist/svg/u1F4E1.svg" />ルータ(NAT)</div>
+  </div>
+  <div class="col" style="--gap: 150px">
+    <div class="node" id="derp"><img src="https://cdn.simpleicons.org/tailscale" />DERPサーバ</div>
+    <div class="node" id="coord"><img src="https://cdn.simpleicons.org/tailscale" />コーディネーションサーバ</div>
+  </div>
+  <div class="box" id="outside" data-title="外出先" style="--gap: 80px">
+    <div class="node" id="r2" style="padding-bottom: 8px"><img src="https://cdn.jsdelivr.net/gh/toss/tossface@v1.6.1/dist/svg/u1F4E1.svg" />ルータ(NAT)</div>
+    <div class="node" id="phone"><img src="https://cdn.jsdelivr.net/gh/toss/tossface@v1.6.1/dist/svg/u1F4F1.svg" />スマホ</div>
+  </div>
+</div>
+
+<script>
+  edge("raspi", "r1", "");
+  edge("phone", "r2", "");
+  edge("r1:t", "derp:l", "①", { dash: true, both: true });
+  edge("r2:t", "derp:r", "①", { dash: true, both: true });
+  edge("r1:b", "coord:l", "②", { dash: true, both: true });
+  edge("r2:b", "coord:r", "②", { dash: true, both: true });
+  edge("r1", "r2", "③", { both: true });
+</script>

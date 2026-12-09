@@ -1,0 +1,24 @@
+<!doctype html>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="../../../.claude/skills/html-diagram/diagram.css" />
+<script src="../../../.claude/skills/html-diagram/diagram.js"></script>
+
+<div class="diagram col" style="--gap: 90px; padding: 24px 200px">
+  <div class="row" style="--gap: 220px">
+    <div class="node" id="coord"><img src="https://cdn.simpleicons.org/tailscale" />コーディネーションサーバ</div>
+    <div class="node" id="derp" style="position: relative">
+      <img src="https://cdn.simpleicons.org/tailscale" />
+      <img src="https://cdn.jsdelivr.net/gh/toss/tossface@v1.6.1/dist/svg/u274C.svg" style="position: absolute; width: 40px; height: 40px; top: 30px; left: calc(50% + 10px)" />
+      DERPサーバ(経由しない)
+    </div>
+  </div>
+  <div class="box" id="home" data-title="自宅のLAN" style="--gap: 300px">
+    <div class="node" id="mac"><img src="https://cdn.jsdelivr.net/gh/toss/tossface@v1.6.1/dist/svg/u1F4BB.svg" />Mac</div>
+    <div class="node" id="raspi"><img src="https://raw.githubusercontent.com/iiiypuk/rpi-icon/master/raspberry-pi-logo_resized_256.png" />Raspberry Pi</div>
+  </div>
+</div>
+
+<script>
+  edge("home:t", "coord:b", "①LANのアドレスも\n共有する", { dash: true, both: true });
+  edge("mac", "raspi", "②LANの中で直接通信", { both: true });
+</script>

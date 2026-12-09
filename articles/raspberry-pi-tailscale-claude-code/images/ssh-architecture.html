@@ -1,0 +1,24 @@
+<!doctype html>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="../../../.claude/skills/html-diagram/diagram.css" />
+<script src="../../../.claude/skills/html-diagram/diagram.js"></script>
+
+<div class="diagram grid" style="--gap: 48px 140px">
+  <div class="box" id="outside" data-title="外出先">
+    <div class="node"><img src="https://cdn.jsdelivr.net/gh/toss/tossface@v1.6.1/dist/svg/u1F4BB.svg" />Mac</div>
+    <div class="node"><img src="https://cdn.jsdelivr.net/gh/toss/tossface@v1.6.1/dist/svg/u1F4F1.svg" />スマホ</div>
+  </div>
+  <div class="box" id="home" data-title="自宅" style="--gap: 120px">
+    <div class="node" id="router"><img src="https://cdn.jsdelivr.net/gh/toss/tossface@v1.6.1/dist/svg/u1F4E1.svg" />ルータ</div>
+    <div class="node" id="raspi"><img src="https://raw.githubusercontent.com/iiiypuk/rpi-icon/master/raspberry-pi-logo_resized_256.png" />Raspberry Pi</div>
+    <div class="node" id="mac"><img src="https://cdn.jsdelivr.net/gh/toss/tossface@v1.6.1/dist/svg/u1F4BB.svg" />Mac</div>
+  </div>
+  <div class="node" id="attacker"><img src="https://cdn.jsdelivr.net/gh/toss/tossface@v1.6.1/dist/svg/u1F608.svg" />世界中の誰か</div>
+</div>
+
+<script>
+  edge("outside", "router", "グローバルIP");
+  edge("attacker", "router:b", "不正アクセス", { dash: true });
+  edge("router", "raspi", "ポート転送");
+  edge("mac", "raspi", "LANのIP");
+</script>
